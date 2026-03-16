@@ -1,0 +1,50 @@
+[
+  {
+    "patient_id": "P-001",
+    "test_code": "GLU",
+    "value": 110,
+    "timestamp": "2023-10-01T08:00:00Z"
+  },
+  {
+    "patient_id": "P-001",
+    "test_code": "GLU",
+    "value": 115,
+    "timestamp": "2023-10-02T08:00:00Z"
+  },
+  {
+    "patient_id": "P-001",
+    "test_code": "GLU",
+    "value": 120,
+    "timestamp": "2023-10-03T08:00:00Z"
+  },
+  {
+    "patient_id": "P-002",
+    "test_code": "CREATININE",
+    "value": 1.1,
+    "timestamp": "2023-10-01T08:00:00Z"
+  },
+  {
+    "patient_id": "P-002",
+    "test_code": "CREATININE",
+    "value": 2.8,
+    "timestamp": "2023-10-02T08:00:00Z"
+  },
+  {
+    "patient_id": "P-003",
+    "test_code": "HBA1C",
+    "value": 7.5,
+    "timestamp": "2023-10-01T08:00:00Z"
+  },
+  {
+    "patient_id": "P-003",
+    "test_code": "GLU",
+    "value": 180,
+    "timestamp": "2023-10-01T08:00:00Z"
+  },
+  {
+    "patient_id": "P-003",
+    "test_code": "GLU",
+    "value": 190,
+    "timestamp": "2023-10-02T08:00:00Z"
+  }
+]

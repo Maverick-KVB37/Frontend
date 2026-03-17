@@ -1,0 +1,50 @@
+# =========================
+# Python (Streamlit)
+# =========================
+frontend/venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# =========================
+# Node.js (Backend)
+# =========================
+backend/node_modules/
+backend/npm-debug.log
+backend/yarn-error.log
+
+# =========================
+# Logs
+# =========================
+*.log
+backend/backend.log
+frontend/frontend.log
+
+# =========================
+# Environment variables
+# =========================
+.env
+venv/
+frontend/venv/
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# VS Code / IDE
+# =========================
+.vscode/
+.idea/
+
+# =========================
+# MongoDB local data (if any)
+# =========================
+data/db/
+
+# =========================
+# Misc
+# =========================
+*.swp

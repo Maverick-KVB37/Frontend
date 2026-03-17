@@ -1,11 +1,16 @@
 import streamlit as st
-import requests
 import json
 import pandas as pd
 import plotly.express as px
+import time
+import sys
+import os
 
-# Configuration
-NODE_API_URL = "http://localhost:3000/analytics"
+# Add backend to path so we can import modules directly
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'backend')))
+from query_parser import QueryParser
+from mongo_query_generator import MongoQueryGenerator
+from database import db
 
 st.set_page_config(page_title="Clinical Query Translator", layout="wide")
 st.title("🧪 Clinical Query Translator")
@@ -54,26 +59,40 @@ if st.sidebar.button("Execute Query", type="primary"):
     
     with st.spinner("Translating and executing query..."):
         try:
-            response = requests.post(f"{NODE_API_URL}/lab-query", json=payload)
-            if response.status_code == 200:
-                data = response.json()
-                st.success(f"Query Successful! Found {data['count']} patients in {data.get('execution_ms', 0)}ms.")
+            start_time = time.time()
+            
+            # 1. Parse and validate the query payload
+            ast = QueryParser.parse(payload)
+            
+            # 2. Generate MongoDB Pipeline mapped from AST
+            pipeline = MongoQueryGenerator.generate_pipeline(ast)
+            
+            if db is None:
+                st.error("Database connection not initialized.")
+            else:
+                # 3. Execute Pipeline against LabResult collection
+                results = list(db["lab_results"].aggregate(pipeline))
+                patient_ids = [str(r["_id"]) for r in results if "_id" in r]
+                
+                execution_ms = int((time.time() - start_time) * 1000)
+                
+                st.success(f"Query Successful! Found {len(patient_ids)} patients in {execution_ms}ms.")
                 
                 st.subheader("Query Payload")
                 st.json(payload)
                 
-                if data['count'] > 0:
+                if len(patient_ids) > 0:
                     st.subheader("Matching Patient IDs Cohort")
-                    st.write(data['patients'])
-            else:
-                st.error(f"Error: {response.text}")
-        except requests.exceptions.ConnectionError:
-            st.error("Failed to connect to the Node.js API. Is the server running on port 3000?")
+                    st.write(patient_ids)
+        except ValueError as ve:
+            st.error(f"Validation Error: {ve}")
+        except Exception as e:
+            st.error(f"Execution Error: {e}")
 
 st.markdown("---")
 
 # Alerts Section
-st.header("🚨 Active Clinical Alerts")
+st.header(" Active Clinical Alerts")
 col1, col2 = st.columns([1, 2])
 
 with col1:
@@ -81,16 +100,24 @@ with col1:
     if st.button("Check Alerts"):
         with st.spinner("Checking anomalies..."):
             try:
-                res = requests.get(f"{NODE_API_URL}/alerts/critical", params={"test_code": alert_test})
-                if res.status_code == 200:
-                    alert_data = res.json()
-                    st.warning(f"Found {alert_data['count']} patients with recent critical spikes in {alert_test}.")
-                    if alert_data['count'] > 0:
-                        st.write(alert_data['patients'])
+                if db is None:
+                    st.error("Database connection not initialized.")
                 else:
-                    st.error(res.text)
+                    simulated_query = {
+                        "query_type": "pattern",
+                        "conditions": [{"type": "pattern", "test_code": alert_test, "pattern_type": "critical_spike"}]
+                    }
+                    ast = QueryParser.parse(simulated_query)
+                    pipeline = MongoQueryGenerator.generate_pipeline(ast)
+                    
+                    results = list(db["lab_results"].aggregate(pipeline))
+                    patient_ids = [str(r["_id"]) for r in results if "_id" in r]
+                    
+                    st.warning(f"Found {len(patient_ids)} patients with recent critical spikes in {alert_test}.")
+                    if len(patient_ids) > 0:
+                        st.write(patient_ids)
             except Exception as e:
-                st.error(f"Connection failed: {e}")
+                st.error(f"Execution failed: {e}")
 
 with col2:
     st.info("System automatically executes $shift window queries looking for >50% anomalous jumps between consecutive tests.")

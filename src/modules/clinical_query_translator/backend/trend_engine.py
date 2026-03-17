@@ -8,11 +8,18 @@ class TrendEngine:
         # Base window field partitioning by patient and sorting by time
         base_window = {
             "partitionBy": "$patient_id",
-            "sortBy": { "timestamp": 1 }
+            "sortBy": { "timestamp_date": 1 }
+        }
+        
+        date_conversion_stage = {
+            "$set": {
+                "timestamp_date": { "$toDate": "$timestamp" }
+            }
         }
 
         if trend_type == "moving_average":
             return [
+                date_conversion_stage,
                 {
                     "$setWindowFields": {
                         **base_window,
@@ -30,6 +37,7 @@ class TrendEngine:
 
         if trend_type == "rate_of_change":
             return [
+                date_conversion_stage,
                 {
                     "$setWindowFields": {
                         **base_window,
@@ -38,6 +46,9 @@ class TrendEngine:
                                 "$derivative": {
                                     "input": "$value",
                                     "unit": "day" # Calculates the change per day
+                                },
+                                "window": {
+                                    "documents": [-(window - 1), "current"]
                                 }
                             }
                         }

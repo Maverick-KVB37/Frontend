@@ -57,6 +57,7 @@ class CohortBuilder:
 
         return [
             { "$match": { "test_code": { "$in": test_codes } } },
+            { "$sort": { "timestamp": 1 } },
             group_stage,
             final_match_stage
         ]

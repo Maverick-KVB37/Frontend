@@ -3,13 +3,14 @@ from dotenv import load_dotenv
 from pymongo import MongoClient
 import logging
 
-load_dotenv()
+env_path = os.path.join(os.path.dirname(__file__), ".env")
+load_dotenv(dotenv_path=env_path, override=True)
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://127.0.0.1:27017/clinical_db")
+MONGO_URI = "mongodb://127.0.0.1:27017/clinical_db"
 db_name = "clinical_db"
 
 try:
